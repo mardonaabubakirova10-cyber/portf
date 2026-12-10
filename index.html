@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мардона — Creative Developer</title>
+  <meta name="description" content="Портфолио разработчика: WebGL, частицы, интерактивные интерфейсы и full-stack приложения.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=33">
+</head>
+<body>
+  <!-- WebGL-сцена из мелких частиц -->
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="spotlight" id="spotlight" aria-hidden="true"></div>
+  <div class="cursor-orb" id="cursorOrb" aria-hidden="true"></div>
+  <div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
+
+  <!-- Прозрачный оверлей вступления (видно, как частицы собираются в силуэт) -->
+  <div class="intro-hud" id="loader" aria-hidden="true">
+    <span class="mono">ASSEMBLING SILHOUETTE</span>
+    <span class="intro-num" id="loaderNum">000%</span>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="logo" href="#home">MARDONA<span class="dot">.</span></a>
+    <button class="burger" id="burger" aria-label="Меню">☰</button>
+    <nav id="menu">
+      <a href="#about"><span>01</span> Обо мне</a>
+      <a href="#skills"><span>02</span> Навыки</a>
+      <a href="#projects"><span>03</span> Работы</a>
+      <a href="#certificates"><span>04</span> Сертификаты</a>
+      <a href="#contact"><span>05</span> Контакты</a>
+      <button id="theme" aria-label="Сменить тему" title="Сменить тему">◐</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="home" class="hero">
+      <div class="hero-top">
+        <p class="mono eyebrow">[ CREATIVE FRONTEND DEVELOPER ]</p>
+        <p class="mono coords" id="coords">00.0% // METAMORPHOSIS</p>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-left">
+          <h1 class="giant">
+            <span class="l1">SPEED.</span>
+            <span class="l2">CHANGE.</span>
+            <span class="l3">EVOLUTION.</span>
+          </h1>
+          <p class="lead">AI‑разработчик и фронтенд‑инженер: создаю умные веб‑приложения с ИИ, CRM‑системы, магазины и интерактивные 3D‑интерфейсы.</p>
+          <div class="hero-actions">
+            <a class="btn-outline dissolve-link" href="#projects" data-text="ИЗБРАННЫЕ РАБОТЫ →">ИЗБРАННЫЕ РАБОТЫ →</a>
+            <span class="mono scroll-cue">SCROLL TO MORPH ↓</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <span class="mono">ILLUMINATE IN MOTION</span>
+        <span class="mono stage-label" id="stageLabel">FORM 01 / GIRL SILHOUETTE</span>
+      </div>
+    </section>
+
+    <!-- 01 ОБО МНЕ -->
+    <section id="about" class="section about-section">
+      <div class="about-satellite" aria-hidden="true">
+        <img class="satellite-img" src="assets/satellite.jpg" alt="">
+      </div>
+      <div class="wrap about-content">
+        <div class="sec-head">
+          <span class="mono idx">01 / ОБО МНЕ</span>
+          <h2 class="title">Не просто код — живое движение и точность деталей</h2>
+        </div>
+
+        <div class="about-grid">
+          <p class="about-lead">Меня зовут Мардона Абубакирова. Я AI‑ и веб‑разработчик: окончила курс «AI‑разработчик» в PROWEB и превращаю идеи в готовые продукты — от ИИ‑ассистентов и CRM до интернет‑магазинов и 3D‑интерфейсов.</p>
+          <div class="trio">
+            <article class="box reveal">
+              <span class="mono box-num">01</span>
+              <h3>Фронтенд</h3>
+              <p>Адаптивные и быстрые интерфейсы с плавной хореографией анимаций и чистой архитектурой.</p>
+            </article>
+            <article class="box reveal">
+              <span class="mono box-num">02</span>
+              <h3>Full‑stack</h3>
+              <p>Полный цикл разработки: проектирование баз данных, API, авторизации и клиентской части.</p>
+            </article>
+            <article class="box reveal">
+              <span class="mono box-num">03</span>
+              <h3>3D и графика</h3>
+              <p>Интерактивные 3D‑сцены, частицы, Canvas и WebGL‑визуализация прямо в браузере.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 НАВЫКИ -->
+    <section id="skills" class="section skills-section">
+      <div class="skills-flower" aria-hidden="true">
+        <img class="flower-img" src="assets/blue-flower.jpg" alt="">
+        <span class="flower-beam"></span>
+      </div>
+      <div class="wrap skills-content">
+        <div class="sec-head">
+          <span class="mono idx">02 / СТЕК</span>
+          <h2 class="title">Навыки и инструменты</h2>
+        </div>
+        <div class="skill-groups" id="skillList"></div>
+      </div>
+    </section>
+
+    <!-- 03 ИЗБРАННЫЕ РАБОТЫ (как на референсе SOME SELECTED WORKS) -->
+    <section id="projects" class="section works-section">
+      <div class="wrap">
+        <div class="works-head">
+          <span class="mono">SOME SELECTED WORKS</span>
+          <div class="works-controls">
+            <div class="filters" id="filters"></div>
+            <div class="works-nav">
+              <button type="button" id="worksPrev" aria-label="Предыдущий проект">←</button>
+              <button type="button" id="worksNext" aria-label="Следующий проект">→</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="works-track" id="grid"></div>
+    </section>
+
+    <!-- 04 СЕРТИФИКАТЫ -->
+    <section id="certificates" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="mono idx">04 / ДОСТИЖЕНИЯ</span>
+          <h2 class="title">Сертификаты</h2>
+        </div>
+        <div class="grid" id="certGrid"></div>
+      </div>
+    </section>
+
+    <!-- 05 КОНТАКТЫ -->
+    <section id="contact" class="section">
+      <div class="wrap narrow">
+        <div class="sec-head">
+          <span class="mono idx">05 / HOVER. DISSOLVE. REBUILD.</span>
+          <h2 class="title">Давайте создадим что-нибудь классное вместе</h2>
+        </div>
+        <form id="form" class="form">
+          <label><span class="mono">ИМЯ</span><input name="name" placeholder="Ваше имя" required></label>
+          <label><span class="mono">EMAIL</span><input name="email" type="email" placeholder="you@example.com" required></label>
+          <label><span class="mono">СООБЩЕНИЕ</span><textarea name="message" rows="5" placeholder="Расскажите о задаче или проекте..." required></textarea></label>
+          <button class="btn-submit dissolve-link" type="submit" data-text="ОТПРАВИТЬ СООБЩЕНИЕ →">ОТПРАВИТЬ СООБЩЕНИЕ →</button>
+        </form>
+        <div class="socials">
+          <a class="dissolve-link" href="tel:+998936171088" data-text="+998 93 617 10 88 ↗">+998 93 617 10 88 ↗</a>
+          <a class="dissolve-link" href="mailto:mardonaabubakirova10@gmail.com" data-text="mardonaabubakirova10@gmail.com ↗">mardonaabubakirova10@gmail.com ↗</a>
+          <a class="dissolve-link" href="https://github.com/mardonaabubakirova10-cyber" target="_blank" rel="noopener" data-text="GitHub ↗">GitHub ↗</a>
+          <a class="dissolve-link" href="https://instagram.com/mardona.a" target="_blank" rel="noopener" data-text="Instagram @mardona.a ↗">Instagram @mardona.a ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span class="mono">© <span id="year"></span> МАРДОНА</span>
+      <span class="mono">WEBGL PARTICLE METAMORPHOSIS</span>
+    </div>
+  </footer>
+
+  <script src="projects.js?v=32"></script>
+  <script src="script.js?v=32"></script>
+</body>
+</html>
