@@ -41,6 +41,14 @@ const PROJECTS = [
     link: "https://dg-eight-wheat.vercel.app/",
     repo: "",
   },
+  {
+    title: "Visual Site Builder",
+    year: "2026",
+    description: "Блочный визуальный конструктор сайтов и CMS для быстрой сборки страниц без кода.",
+    tags: ["CMS", "React", "UI/UX", "Web"],
+    link: "https://cms-chi-five.vercel.app/",
+    repo: "",
+  },
 ];
 
 const SKILLS = {
