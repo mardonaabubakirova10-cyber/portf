@@ -231,7 +231,7 @@ function generateMorphForms(count, satImg) {
   const golden = Math.PI * (3 - Math.sqrt(5));
   const gridN = Math.ceil(Math.sqrt(count));
 
-  const satCount = satImg ? 22000 : 0;
+  const satCount = 0;
   const planetMain = count - satCount;
   const satPts = satImg ? sampleSatellite(satImg, satCount) : null;
 
@@ -548,18 +548,8 @@ function startCanvasFallback(canvas, img) {
 
 const silhouetteImg = new Image();
 silhouetteImg.src = "assets/girl-silhouette.jpg";
-const satImg = new Image();
-satImg.src = "assets/satellite.jpg";
-
-let loadedImgs = 0;
-const tryStart = () => {
-  loadedImgs += 1;
-  if (loadedImgs >= 2) startWebGLParticles($("scene"), silhouetteImg, satImg);
-};
-if (silhouetteImg.complete && silhouetteImg.naturalWidth) tryStart();
-else silhouetteImg.addEventListener("load", tryStart);
-if (satImg.complete && satImg.naturalWidth) tryStart();
-else satImg.addEventListener("load", tryStart);
+if (silhouetteImg.complete && silhouetteImg.naturalWidth) startWebGLParticles($("scene"), silhouetteImg, null);
+else silhouetteImg.addEventListener("load", () => startWebGLParticles($("scene"), silhouetteImg, null));
 
 /* ---------- Hover. Dissolve. Rebuild. эффект на ссылках ---------- */
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·/";

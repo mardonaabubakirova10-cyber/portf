@@ -434,7 +434,6 @@ body.ready .hero-actions {
   height: auto;
   display: block;
   filter: brightness(1.06) contrast(1.06);
-  animation: satFloat 7s ease-in-out infinite;
 }
 
 :root[data-theme="light"] .about-satellite {
@@ -535,18 +534,20 @@ body.ready .hero-actions {
   animation: satFloat 8s ease-in-out infinite;
 }
 
-/* Длинный светящийся стебель-луч до конца секции */
+/* Длинный светящийся стебель-луч с плавным затуханием */
 .flower-beam {
   position: absolute;
   left: 50%;
   top: 72%;
   width: 6px;
-  height: 520px;
+  height: 760px;
   transform: translateX(-50%);
-  background: linear-gradient(180deg, rgba(190, 240, 255, 0.95) 0%, rgba(56, 178, 255, 0.75) 45%, rgba(56, 178, 255, 0) 100%);
+  background: linear-gradient(180deg, rgba(190, 240, 255, 0.95) 0%, rgba(56, 178, 255, 0.7) 40%, rgba(56, 178, 255, 0) 100%);
   box-shadow:
-    0 0 22px 6px rgba(56, 178, 255, 0.7),
-    0 0 55px 14px rgba(32, 120, 255, 0.4);
+    0 0 22px 6px rgba(56, 178, 255, 0.65),
+    0 0 55px 14px rgba(32, 120, 255, 0.35);
+  -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 35%, transparent 100%);
   pointer-events: none;
 }
 
