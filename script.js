@@ -231,7 +231,7 @@ function generateMorphForms(count, satImg) {
   const golden = Math.PI * (3 - Math.sqrt(5));
   const gridN = Math.ceil(Math.sqrt(count));
 
-  const satCount = 0;
+  const satCount = satImg ? 7000 : 0;
   const planetMain = count - satCount;
   const satPts = satImg ? sampleSatellite(satImg, satCount) : null;
 
@@ -365,7 +365,7 @@ function startWebGLParticles(canvas, img, satImg) {
       float spin = (1.0 - heroW) * (1.0 - isRibbon * 0.85) * (1.0 - satW) * uTime * 0.22;
       pos = rotY(pos, spin + uMouse.x * (0.32 - satW * 0.16));
       pos = rotX(pos, -uMouse.y * (0.20 - satW * 0.10) + (1.0 - heroW) * (1.0 - isRibbon) * (1.0 - satW) * 0.12);
-      pos.y += satW * sin(uTime * 1.1) * 0.025;
+      pos.y += 0.0;
 
       // Позиционирование силуэта справа на главном экране и в центре при скролле
       float heroOnly = max(0.0, 1.0 - uScroll * 4.2);
@@ -548,8 +548,18 @@ function startCanvasFallback(canvas, img) {
 
 const silhouetteImg = new Image();
 silhouetteImg.src = "assets/girl-silhouette.jpg";
-if (silhouetteImg.complete && silhouetteImg.naturalWidth) startWebGLParticles($("scene"), silhouetteImg, null);
-else silhouetteImg.addEventListener("load", () => startWebGLParticles($("scene"), silhouetteImg, null));
+const satImg = new Image();
+satImg.src = "assets/satellite.jpg";
+
+let loadedImgs = 0;
+const tryStart = () => {
+  loadedImgs += 1;
+  if (loadedImgs >= 2) startWebGLParticles($("scene"), silhouetteImg, satImg);
+};
+if (silhouetteImg.complete && silhouetteImg.naturalWidth) tryStart();
+else silhouetteImg.addEventListener("load", tryStart);
+if (satImg.complete && satImg.naturalWidth) tryStart();
+else satImg.addEventListener("load", tryStart);
 
 /* ---------- Hover. Dissolve. Rebuild. эффект на ссылках ---------- */
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·/";
