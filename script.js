@@ -172,21 +172,75 @@ function sampleGirlSilhouette(img, count) {
   return { pos, meta };
 }
 
-/* ---------- 3D-формы морфинга (включая планету и волновую ленту) ---------- */
-function generateMorphForms(count) {
-  const f1 = new Float32Array(count * 3); // 3D Планета + кольцо
+/* ---------- Сэмплирование спутника в плотные 3D-частицы ---------- */
+function sampleSatellite(img, count) {
+  const S = 260;
+  const off = document.createElement("canvas");
+  off.width = S; off.height = S;
+  const ox = off.getContext("2d", { willReadFrequently: true });
+  ox.drawImage(img, 0, 0, S, S);
+  const { data } = ox.getImageData(0, 0, S, S);
+
+  const pool = [];
+  for (let y = 1; y < S - 1; y++) {
+    for (let x = 1; x < S - 1; x++) {
+      const i = (y * S + x) * 4;
+      const luma = (data[i] * 0.2 + data[i + 1] * 0.5 + data[i + 2] * 0.3) / 255;
+      const blue = data[i + 2] / 255;
+      if (luma > 0.08 || blue > 0.14) {
+        pool.push({
+          x: (x / S - 0.5) * 1.15 + 0.72,
+          y: -(y / S - 0.5) * 1.15 + 0.24,
+          z: (luma - 0.3) * 0.18 - 0.22,
+          weight: luma * 1.4 + blue * 0.8,
+        });
+      }
+    }
+  }
+  const totalW = pool.reduce((s, p) => s + p.weight, 0) || 1;
+  const cdf = new Float32Array(pool.length);
+  let acc = 0;
+  for (let i = 0; i < pool.length; i++) {
+    acc += pool[i].weight / totalW;
+    cdf[i] = acc;
+  }
+  const out = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const r = Math.random();
+    let lo = 0, hi = pool.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (cdf[mid] < r) lo = mid + 1;
+      else hi = mid;
+    }
+    const p = pool[lo] || { x: 0.72, y: 0.24, z: -0.22 };
+    out[i * 3] = p.x + (Math.random() - 0.5) * 0.004;
+    out[i * 3 + 1] = p.y + (Math.random() - 0.5) * 0.004;
+    out[i * 3 + 2] = p.z;
+  }
+  return out;
+}
+
+/* ---------- 3D-формы морфинга (включая планету со спутником и волновую ленту) ---------- */
+function generateMorphForms(count, satImg) {
+  const f1 = new Float32Array(count * 3); // 3D Планета + кольцо + спутник из частиц
   const f2 = new Float32Array(count * 3); // Текучая диагональная лента
   const f3 = new Float32Array(count * 3); // 3D Волновая топография
-  const isRing = new Float32Array(count); // Метка кольца планеты
+  const isRing = new Float32Array(count); // Метка синего кольца и спутника
+  const isSat = new Float32Array(count);  // Метка частиц спутника
   const golden = Math.PI * (3 - Math.sqrt(5));
   const gridN = Math.ceil(Math.sqrt(count));
+
+  const satCount = satImg ? 22000 : 0;
+  const planetMain = count - satCount;
+  const satPts = satImg ? sampleSatellite(satImg, satCount) : null;
 
   for (let i = 0; i < count; i++) {
     const t = i / count;
 
-    // 1) 3D Планета с широким активным синим кольцом до краёв экрана
-    if (i < count * 0.64) {
-      const tt = i / (count * 0.64);
+    // 1) 3D Планета + широкое синее кольцо + плотный спутник из частиц справа
+    if (i < planetMain * 0.64) {
+      const tt = i / (planetMain * 0.64);
       const y = 1 - tt * 2;
       const rad = Math.sqrt(Math.max(0, 1 - y * y));
       const theta = golden * i;
@@ -194,13 +248,20 @@ function generateMorphForms(count) {
       f1[i * 3] = Math.cos(theta) * rad * R;
       f1[i * 3 + 1] = y * R;
       f1[i * 3 + 2] = Math.sin(theta) * rad * R;
-    } else {
+    } else if (i < planetMain) {
       const a = Math.random() * Math.PI * 2;
       const rr = 1.25 + (Math.random() - 0.5) * 0.72;
       f1[i * 3] = Math.cos(a) * rr;
       f1[i * 3 + 1] = Math.sin(a) * rr * 0.22 + (Math.random() - 0.5) * 0.07;
       f1[i * 3 + 2] = Math.sin(a) * rr * 0.82;
       isRing[i] = 1.0;
+    } else {
+      const si = (i - planetMain) * 3;
+      f1[i * 3] = satPts[si];
+      f1[i * 3 + 1] = satPts[si + 1];
+      f1[i * 3 + 2] = satPts[si + 2];
+      isRing[i] = 1.0;
+      isSat[i] = 1.0;
     }
 
     // 2) Текучая лента частиц по диагонали (как на скриншоте референса)
@@ -222,17 +283,17 @@ function generateMorphForms(count) {
     f3[i * 3 + 1] = wave - 0.08 + gz * 0.45;
     f3[i * 3 + 2] = gz * 1.6;
   }
-  return { f1, f2, f3, isRing };
+  return { f1, f2, f3, isRing, isSat };
 }
 
-/* ---------- WebGL рендер 80 000 мелких частиц (прозрачный фон поверх спутника) ---------- */
-function startWebGLParticles(canvas, img) {
+/* ---------- WebGL рендер 80 000 мелких частиц ---------- */
+function startWebGLParticles(canvas, img, satImg) {
   const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: true });
   if (!gl) return startCanvasFallback(canvas, img);
 
   const COUNT = 80000;
   const { pos: form0, meta } = sampleGirlSilhouette(img, COUNT);
-  const { f1: form1, f2: form2, f3: form3, isRing } = generateMorphForms(COUNT);
+  const { f1: form1, f2: form2, f3: form3, isRing, isSat } = generateMorphForms(COUNT, satImg);
 
   const vsSource = `
     attribute vec3 aPos0;
@@ -241,6 +302,7 @@ function startWebGLParticles(canvas, img) {
     attribute vec3 aPos3;
     attribute vec2 aMeta;
     attribute float aRing;
+    attribute float aSat;
 
     uniform float uIntro;
     uniform float uScroll;
@@ -296,12 +358,14 @@ function startWebGLParticles(canvas, img) {
         sin(uTime * 1.2 + ph)
       ) * (0.008 + burst * 0.18);
 
-      // Вращение средних форм + интерактивный 3D-наклон от мыши
+      // Вращение средних форм + интерактивный 3D-наклон от мыши (спутник парит отдельно)
+      float satW = aSat * clamp(1.0 - abs(s - 1.0), 0.0, 1.0);
       float heroW = clamp(max(0.0, 1.0 - uScroll * 5.0) + max(0.0, (uScroll - 0.82) * 5.5), 0.0, 1.0);
       float isRibbon = clamp(1.0 - abs(s - 2.0), 0.0, 1.0);
-      float spin = (1.0 - heroW) * (1.0 - isRibbon * 0.85) * uTime * 0.22;
-      pos = rotY(pos, spin + uMouse.x * 0.32);
-      pos = rotX(pos, -uMouse.y * 0.20 + (1.0 - heroW) * (1.0 - isRibbon) * 0.12);
+      float spin = (1.0 - heroW) * (1.0 - isRibbon * 0.85) * (1.0 - satW) * uTime * 0.22;
+      pos = rotY(pos, spin + uMouse.x * (0.32 - satW * 0.16));
+      pos = rotX(pos, -uMouse.y * (0.20 - satW * 0.10) + (1.0 - heroW) * (1.0 - isRibbon) * (1.0 - satW) * 0.12);
+      pos.y += satW * sin(uTime * 1.1) * 0.025;
 
       // Позиционирование силуэта справа на главном экране и в центре при скролле
       float heroOnly = max(0.0, 1.0 - uScroll * 4.2);
@@ -386,6 +450,7 @@ function startWebGLParticles(canvas, img) {
   bindAttr("aPos3", form3, 3);
   bindAttr("aMeta", meta, 2);
   bindAttr("aRing", isRing, 1);
+  bindAttr("aSat", isSat, 1);
 
   const uIntro = gl.getUniformLocation(prog, "uIntro");
   const uScroll = gl.getUniformLocation(prog, "uScroll");
@@ -483,8 +548,18 @@ function startCanvasFallback(canvas, img) {
 
 const silhouetteImg = new Image();
 silhouetteImg.src = "assets/girl-silhouette.jpg";
-if (silhouetteImg.complete && silhouetteImg.naturalWidth) startWebGLParticles($("scene"), silhouetteImg);
-else silhouetteImg.addEventListener("load", () => startWebGLParticles($("scene"), silhouetteImg));
+const satImg = new Image();
+satImg.src = "assets/satellite.jpg";
+
+let loadedImgs = 0;
+const tryStart = () => {
+  loadedImgs += 1;
+  if (loadedImgs >= 2) startWebGLParticles($("scene"), silhouetteImg, satImg);
+};
+if (silhouetteImg.complete && silhouetteImg.naturalWidth) tryStart();
+else silhouetteImg.addEventListener("load", tryStart);
+if (satImg.complete && satImg.naturalWidth) tryStart();
+else satImg.addEventListener("load", tryStart);
 
 /* ---------- Hover. Dissolve. Rebuild. эффект на ссылках ---------- */
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·/";
