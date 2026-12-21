@@ -534,31 +534,7 @@ body.ready .hero-actions {
   animation: satFloat 8s ease-in-out infinite;
 }
 
-/* Длинный светящийся стебель-луч с плавным переходом от голубого к розовому */
-.flower-beam {
-  position: absolute;
-  left: 50%;
-  top: 72%;
-  width: 6px;
-  height: 1550px;
-  transform: translateX(-50%);
-  background: linear-gradient(
-    180deg,
-    rgba(190, 240, 255, 0.95) 0%,
-    rgba(56, 178, 255, 0.72) 32%,
-    rgba(180, 110, 255, 0.65) 65%,
-    rgba(255, 92, 195, 0.8) 88%,
-    rgba(255, 92, 195, 0) 100%
-  );
-  box-shadow:
-    0 0 22px 6px rgba(56, 178, 255, 0.45),
-    0 0 55px 14px rgba(210, 80, 220, 0.28);
-  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
-  pointer-events: none;
-}
-
-/* ---- Certificates + Розовый цветок как продолжение ---- */
+/* ---- Certificates + Розовый цветок ---- */
 .certs-section {
   position: relative;
   overflow: visible;
@@ -580,6 +556,8 @@ body.ready .hero-actions {
   display: block;
   filter: brightness(1.06) contrast(1.08);
   transform: rotate(10deg);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 78%, transparent 100%);
 }
 
 :root[data-theme="light"] .certs-flower {
