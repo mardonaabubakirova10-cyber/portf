@@ -629,10 +629,36 @@ $("theme").addEventListener("click", () => {
   localStorage.setItem("theme", root.dataset.theme);
 });
 
-// Бэкенда нет — форма открывает почтовый клиент с готовым письмом.
-$("form").addEventListener("submit", (e) => {
+// Отправка сообщения с формы напрямую в Telegram (@mardonasbot)
+const TG_BOT_TOKEN = "9100849904:AAF3B3Mel1m-oIiaJrmpESJ29cZN3pu5ThM";
+const TG_CHAT_ID = "496090854";
+
+$("form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const f = new FormData(e.target);
-  const body = `${f.get("message")}\n\n— ${f.get("name")} (${f.get("email")})`;
-  location.href = `mailto:mardonaabubakirova10@gmail.com?subject=${encodeURIComponent("Сообщение с портфолио")}&body=${encodeURIComponent(body)}`;
+  const form = e.target;
+  const btn = form.querySelector('button[type="submit"]');
+  const f = new FormData(form);
+  const text = `📩 Новое сообщение с портфолио\n\n👤 Имя: ${f.get("name")}\n📧 Email: ${f.get("email")}\n💬 Сообщение:\n${f.get("message")}`;
+
+  const origText = btn.dataset.text || btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "ОТПРАВКА...";
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: TG_CHAT_ID, text }),
+    });
+    if (!res.ok) throw new Error("Telegram API error");
+    btn.textContent = "ОТПРАВЛЕНО В TELEGRAM ✓";
+    form.reset();
+  } catch {
+    btn.textContent = "ОШИБКА ОТПРАВКИ — ПОПРОБУЙТЕ ПОЗЖЕ";
+  } finally {
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }, 3500);
+  }
 });
