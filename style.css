@@ -542,9 +542,9 @@ body.ready .hero-actions {
 
 .certs-flower {
   position: absolute;
-  right: 2%;
-  top: 4%;
-  width: min(640px, 50vw);
+  right: -2%;
+  top: -4%;
+  width: min(820px, 60vw);
   z-index: -2;
   pointer-events: none;
   mix-blend-mode: screen;
@@ -555,7 +555,7 @@ body.ready .hero-actions {
   height: auto;
   display: block;
   filter: brightness(1.06) contrast(1.08);
-  transform: rotate(10deg);
+  transform: scaleX(-1) rotate(-12deg);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 78%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 78%, transparent 100%);
 }
